@@ -19,9 +19,7 @@ const PORT = parseInt(options.port, 10);
 
 // Створення XML білдера
 const builder = new XMLBuilder({
-    format: true, // Для форматованого виводу
-    arrayNodeName: "houses",
-    suppressEmptyNode: true,
+    format: true,
 });
 
 // 2. Створення HTTP-сервера
@@ -51,17 +49,22 @@ const server = http.createServer(async (req, res) => {
             }
         }
 
-        // Вибірка лише необхідних полів для відповіді
-        const resultData = filteredHouses.map(house => ({
-            house: {
-                price: house.price,
-                area: house.area,
-                furnishingstatus: house.furnishingstatus,
-            }
+        // Готуємо масив об'єктів для XML
+        const housesArray = filteredHouses.map(house => ({
+            price: house.price,
+            area: house.area,
+            furnishingstatus: house.furnishingstatus,
         }));
 
+        // Створюємо головний об'єкт, який стане єдиним кореневим елементом <houses>
+        const rootObject = {
+            houses: {
+                house: housesArray
+            }
+        };
+
         // 4. Формування XML відповіді
-        const xmlData = builder.build(resultData);
+        const xmlData = builder.build(rootObject);
 
         res.writeHead(200, { 'Content-Type': 'application/xml' });
         res.end(xmlData);
